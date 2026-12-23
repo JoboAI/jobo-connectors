@@ -90,6 +90,9 @@ export function toJobSearchBody(filters: JobSearchFilters, paging: JobSearchPagi
     if (value) (body as Record<string, unknown>)[key] = value;
   }
 
+  // Both values filter: false leaves agencies out, true keeps only them.
+  if (typeof filters.company_is_agency === "boolean") body.company_is_agency = filters.company_is_agency;
+
   const min = bound(filters.min_salary_usd);
   const max = bound(filters.max_salary_usd);
   if (min !== undefined || max !== undefined) {

@@ -314,6 +314,13 @@ export const JOB_SEARCH_FILTERS: readonly FilterDescriptor[] = [
     dynamicOptions: "company_categories",
   },
   {
+    key: "company_is_agency",
+    label: "Staffing Agency Jobs",
+    kind: "boolean",
+    description:
+      "false leaves out jobs posted by recruitment and staffing agencies; true returns only theirs. Omit for all jobs.",
+  },
+  {
     key: "job_categories",
     label: "Job Categories",
     kind: "stringList",

@@ -150,6 +150,8 @@ export interface JobSearchFilters {
   exclude_industries?: string[];
   company_categories?: string[];
   exclude_company_categories?: string[];
+  /** false leaves out staffing-agency jobs; true returns only theirs. */
+  company_is_agency?: boolean;
   job_categories?: string[];
   exclude_job_categories?: string[];
   job_subcategories?: string[];
@@ -186,6 +188,8 @@ export interface JobSearchRequest {
   companies?: IncludeExclude;
   industries?: IncludeExclude;
   company_categories?: IncludeExclude;
+  /** false leaves out staffing-agency jobs; true returns only theirs. */
+  company_is_agency?: boolean;
   job_categories?: IncludeExclude;
   job_subcategories?: IncludeExclude;
   occupation_ids?: IncludeExclude;

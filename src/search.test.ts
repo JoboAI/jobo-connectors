@@ -22,6 +22,7 @@ describe("toJobSearchBody", () => {
         exclude_industries: ["Staffing and Recruiting"],
         company_categories: ["saas"],
         exclude_company_categories: ["agency"],
+        company_is_agency: false,
         job_categories: ["Technology"],
         exclude_job_categories: ["Healthcare"],
         job_subcategories: ["Software Engineering"],
@@ -54,6 +55,7 @@ describe("toJobSearchBody", () => {
       companies: { include: ["stripe.com", "0d5f8b4e-1111-4c2a-9a55-2f6d1f0e7a10"], exclude: ["Acme"] },
       industries: { include: ["Software Development"], exclude: ["Staffing and Recruiting"] },
       company_categories: { include: ["saas"], exclude: ["agency"] },
+      company_is_agency: false,
       job_categories: { include: ["Technology"], exclude: ["Healthcare"] },
       job_subcategories: { include: ["Software Engineering"], exclude: ["Nursing"] },
       occupation_ids: {
@@ -121,6 +123,12 @@ describe("toJobSearchBody", () => {
         description_format: "markdown",
       }),
     ).toEqual({});
+  });
+
+  it("sends company_is_agency for both values and nothing when unset", () => {
+    expect(toJobSearchBody({ company_is_agency: true })).toEqual({ company_is_agency: true });
+    expect(toJobSearchBody({ company_is_agency: false })).toEqual({ company_is_agency: false });
+    expect(toJobSearchBody({ company_is_agency: undefined })).toEqual({});
   });
 
   it("keeps include_facets tri-state", () => {
