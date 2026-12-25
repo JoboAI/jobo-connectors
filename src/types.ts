@@ -117,6 +117,53 @@ export interface JobSearchResponse {
   filters?: Record<string, unknown> | null;
 }
 
+/** `POST /api/webhooks`: new jobs matching `filters` are posted to `url`. */
+export interface CreateJobWebhookRequest {
+  /** Public HTTPS URL. Registering one again updates its webhook. */
+  url: string;
+  /** Only `jobs.new`, which is also the default. */
+  event?: "jobs.new";
+  name?: string;
+  /** A search body, from `toJobSearchBody()`. At least one filter, and no `discovered_*`. */
+  filters: JobSearchRequest;
+  /** Most jobs to deliver, and bill, in a UTC day. The API's default is 500. */
+  max_jobs_per_day?: number;
+  /** Newest matches of the last 7 days to deliver at once, 0 to 25, to test a receiver. */
+  send_recent?: number;
+}
+
+export interface JobWebhook {
+  id: string;
+  name: string | null;
+  event: string;
+  url: string;
+  status: "active" | "daily_limit" | "payment_required" | "failing" | "disabled";
+  /** Why it is not active, and what to do about it. */
+  status_detail: string | null;
+  filters: JobSearchRequest;
+  max_jobs_per_day: number;
+  jobs_delivered_today: number;
+  jobs_delivered: number;
+  last_delivered_at: string | null;
+  created_at: string;
+}
+
+export interface CreatedJobWebhook extends JobWebhook {
+  /** Signs every delivery. Returned only here. */
+  signing_secret: string;
+  matched_last_7_days: number;
+  warnings: SearchWarning[];
+}
+
+/** The body of a delivery. */
+export interface JobWebhookDelivery {
+  /** The same for a repeat of the same jobs. */
+  delivery_id: string;
+  event: string;
+  webhook: { id: string; name: string | null };
+  jobs: Job[];
+}
+
 export interface JobFeedResponse {
   jobs: Job[];
   next_cursor: string | null;

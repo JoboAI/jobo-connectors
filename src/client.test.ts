@@ -555,4 +555,37 @@ describe("connector metadata endpoints", () => {
       "https://connect.jobo.world/api/connectors/locations/suggest?q=berl&limit=5",
     );
   });
+
+  it("createWebhook() posts the registration and replays it after an outage", async () => {
+    const transport = stubTransport([
+      { status: 503, headers: { "retry-after": "1" } },
+      { status: 201, body: { id: "w1", signing_secret: "whsec_x" } },
+    ]);
+
+    const { data } = await makeClient(transport).createWebhook({
+      url: "https://n8n.example.com/webhook/1",
+      filters: { queries: ["nurse"] },
+      max_jobs_per_day: 100,
+    });
+
+    expect(data.signing_secret).toBe("whsec_x");
+    expect(transport.requests).toHaveLength(2);
+    expect(transport.requests[1]!.url).toBe("https://connect.jobo.world/api/webhooks");
+    expect(JSON.parse(transport.requests[1]!.body!)).toEqual({
+      url: "https://n8n.example.com/webhook/1",
+      filters: { queries: ["nurse"] },
+      max_jobs_per_day: 100,
+    });
+  });
+
+  it("deleteWebhook() treats a webhook that is already gone as deleted, and reports anything else", async () => {
+    const transport = stubTransport([{ status: 204 }, { status: 404 }, { status: 401 }]);
+    const client = makeClient(transport);
+
+    await client.deleteWebhook("w/1");
+    await client.deleteWebhook("w1");
+    await expect(client.deleteWebhook("w1")).rejects.toMatchObject({ status: 401 });
+
+    expect(transport.requests[0]).toMatchObject({ method: "DELETE", url: "https://connect.jobo.world/api/webhooks/w%2F1" });
+  });
 });

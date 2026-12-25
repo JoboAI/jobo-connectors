@@ -14,6 +14,8 @@ import type { FilterOptionsFacet } from "./filters";
 import type {
   CompanySignalFilters,
   ConnectorFiltersResponse,
+  CreateJobWebhookRequest,
+  CreatedJobWebhook,
   ExpiredJobIdsResponse,
   FilterOptionsResponse,
   HiringSignalFilters,
@@ -25,6 +27,7 @@ import type {
   JobSearchParams,
   JobSearchRequest,
   JobSearchResponse,
+  JobWebhook,
   OccupationTaxonomyResponse,
   Result,
   SuggestCompaniesResponse,
@@ -377,8 +380,29 @@ export class JoboClient {
     return this.request<OccupationTaxonomyResponse>("GET", "/api/occupations");
   }
 
+  /**
+   * Register a webhook for new jobs. Free, and safe to replay: the same URL
+   * updates its webhook, and the last answer carries the secret in force.
+   */
+  async createWebhook(params: CreateJobWebhookRequest): Promise<Result<CreatedJobWebhook>> {
+    return this.request<CreatedJobWebhook>("POST", "/api/webhooks", params as unknown as Record<string, unknown>);
+  }
+
+  async getWebhook(id: string): Promise<Result<JobWebhook>> {
+    return this.request<JobWebhook>("GET", `/api/webhooks/${encodeURIComponent(requireId(id, "webhook"))}`);
+  }
+
+  /** Stop and remove a webhook. One that is already gone counts as removed. */
+  async deleteWebhook(id: string): Promise<void> {
+    try {
+      await this.request<null>("DELETE", `/api/webhooks/${encodeURIComponent(requireId(id, "webhook"))}`);
+    } catch (error) {
+      if (!(error instanceof JoboApiError && error.status === 404)) throw error;
+    }
+  }
+
   private async request<T>(
-    method: "GET" | "POST",
+    method: "GET" | "POST" | "DELETE",
     path: string,
     body?: Record<string, unknown>,
     opts: { replaySafe?: boolean; timeoutMs?: number } = {},

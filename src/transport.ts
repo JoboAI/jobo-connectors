@@ -1,5 +1,5 @@
 export interface TransportRequest {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "DELETE";
   url: string;
   headers: Record<string, string>;
   /** Already-serialised JSON body, or undefined for GET. */
